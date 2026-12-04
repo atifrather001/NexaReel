@@ -35,7 +35,7 @@ const ffmpegNote = `## ffmpeg and ffprobe
 
 The installers include ffmpeg/ffprobe executables (macOS builds from the @ffmpeg-installer / @ffprobe-installer
 npm packages, Windows builds from @ffmpeg-installer/win32-x64 and @ffprobe-installer/win32-x64). They are separate
-programs that ScreenRecorderApp runs; they are not linked into it.
+programs that NexaReel runs; they are not linked into it.
 
 These builds are configured with \`--enable-gpl --enable-version3\` and include libx264, libx265 and other libraries,
 so they are distributed under the **GNU General Public License, version 3**
@@ -61,7 +61,7 @@ Interface icons are from Lucide (ISC License, listed below). The app uses the op
 const list = [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
 let md = `# Third-party notices
 
-ScreenRecorderApp is © ${new Date().getFullYear()} NexaSecure Cloud and AI and released under the MIT License.
+NexaReel is © ${new Date().getFullYear()} NexaSecure Cloud and AI and released under the MIT License.
 It is built with the open-source software listed below. Thank you to all of their authors.
 
 ${ffmpegNote}

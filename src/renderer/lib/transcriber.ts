@@ -1,5 +1,6 @@
 // Main-thread client for the speech-to-text worker.
-import { normaliseSegments, capDurations } from '@shared/captions';
+import { normaliseSegments, capDurations, cleanText } from '@shared/captions';
+import { quietestPoint, RATE } from '@shared/audio-cut';
 import type { CaptionSegment } from '@shared/types';
 
 type Progress = (fraction: number, label: string) => void;
@@ -73,30 +74,58 @@ class Transcriber {
     return this.ready;
   }
 
-  /** Transcribe 16 kHz mono audio. Times in the result are offset by `offset` seconds. */
-  transcribe(audio: Float32Array, offset: number, language: string): Promise<CaptionSegment[]> {
-    const run = async () => {
+  /** Requests queued or running in the worker. */
+  private inFlight = 0;
+
+  /** True when the worker has nothing queued, so a quick live preview won't delay real work. */
+  get idle(): boolean {
+    return this.inFlight === 0;
+  }
+
+  private run(audio: Float32Array, language: string, timestamps: boolean): Promise<{ start: number; end: number; text: string }[]> {
+    this.inFlight++;
+    const go = async () => {
       await this.ready;
       const id = this.nextId++;
-      const raw = await new Promise<{ start: number; end: number; text: string }[]>((resolve, reject) => {
+      return new Promise<{ start: number; end: number; text: string }[]>((resolve, reject) => {
         this.pending.set(id, { resolve, reject });
-        this.ensureWorker().postMessage({ type: 'transcribe', id, audio, language }, [audio.buffer]);
+        this.ensureWorker().postMessage({ type: 'transcribe', id, audio, language, timestamps }, [audio.buffer]);
       });
-      return normaliseSegments(raw.map((r) => ({ ...r, start: r.start + offset, end: r.end + offset })));
     };
-    const p = this.queue.then(run, run);
+    const p = this.queue.then(go, go).finally(() => this.inFlight--);
     this.queue = p.catch(() => undefined);
     return p;
   }
 
+  /** Transcribe 16 kHz mono audio. Times in the result are offset by `offset` seconds. */
+  async transcribe(audio: Float32Array, offset: number, language: string): Promise<CaptionSegment[]> {
+    const raw = await this.run(audio, language, true);
+    return normaliseSegments(raw.map((r) => ({ ...r, start: r.start + offset, end: r.end + offset })));
+  }
+
+  /**
+   * Quick text-only pass for the live caption preview. Returns null without running when the worker
+   * is busy, so previews never queue up behind (or in front of) the real transcription.
+   */
+  async preview(audio: Float32Array, language: string): Promise<string | null> {
+    if (!this.idle) return null;
+    const raw = await this.run(audio.slice(), language, false);
+    return cleanText(raw.map((r) => r.text).join(' '));
+  }
+
   /** Transcribe a long recording in windows so progress can be reported. */
   async transcribeLong(audio: Float32Array, language: string, onProgress?: (f: number) => void): Promise<CaptionSegment[]> {
-    const win = 16000 * 60;
+    const win = RATE * 60;
     const out: CaptionSegment[] = [];
-    for (let i = 0; i < audio.length; i += win) {
-      const slice = audio.slice(i, Math.min(audio.length, i + win));
-      out.push(...(await this.transcribe(slice, i / 16000, language)));
-      onProgress?.(Math.min(1, (i + win) / audio.length));
+    let i = 0;
+    while (i < audio.length) {
+      // Cut each window in a pause near the 60s mark, so no word is split between two windows.
+      let end = Math.min(audio.length, i + win);
+      if (end < audio.length) end = quietestPoint(audio, end - RATE * 5, Math.min(audio.length, end + RATE * 3));
+      const slice = audio.slice(i, end);
+      out.push(...(await this.transcribe(slice, i / RATE, language)));
+      onProgress?.(Math.min(1, end / audio.length));
+      i = end;
     }
     return capDurations(out);
   }

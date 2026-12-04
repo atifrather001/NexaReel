@@ -126,7 +126,7 @@ function offerMoveToApplications(): void {
     buttons: ['Move to Applications', 'Not Now'],
     defaultId: 0,
     cancelId: 1,
-    message: 'Move ScreenRecorderApp to your Applications folder?',
+    message: 'Move NexaReel to your Applications folder?',
     detail: 'macOS remembers Screen Recording and Microphone permission for the copy in Applications. Running it from somewhere else can make permissions stop working.',
   });
   if (choice !== 0) return;

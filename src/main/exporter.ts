@@ -23,7 +23,7 @@ export function startExport(req: ExportRequest, sender: WebContents): string {
 }
 
 async function run(jobId: string, req: ExportRequest, send: (p: Omit<ExportProgress, 'jobId'>) => void): Promise<void> {
-  const tmp = join(app.getPath('temp'), 'ScreenRecorderApp', jobId);
+  const tmp = join(app.getPath('temp'), 'NexaReel', jobId);
   try {
     send({ percent: 0, stage: 'preparing' });
     mkdirSync(tmp, { recursive: true });
@@ -56,6 +56,7 @@ async function run(jobId: string, req: ExportRequest, send: (p: Omit<ExportProgr
       hardwareEncoders: ffmpeg.hardwareEncoders(),
       hardwareAcceleration: req.hardwareAcceleration,
       captionTrack,
+      stillTime: req.stillTime ?? req.preset.stillTime ?? 0,
     });
     const job = jobs.get(jobId);
     if (!job || job.cancelled) throw new Error('cancelled');
@@ -97,8 +98,8 @@ export async function extractSpeechAudio(project: import('@shared/types').Projec
   const { EXPORT_PRESETS } = presets;
   const { readFileSync } = await import('fs');
   const preset = EXPORT_PRESETS.find((p) => p.id === 'm4a-audio')!;
-  const out = join(app.getPath('temp'), 'ScreenRecorderApp', `speech-${uid('pcm')}.f32`);
-  mkdirSync(join(app.getPath('temp'), 'ScreenRecorderApp'), { recursive: true });
+  const out = join(app.getPath('temp'), 'NexaReel', `speech-${uid('pcm')}.f32`);
+  mkdirSync(join(app.getPath('temp'), 'NexaReel'), { recursive: true });
   const plan = buildExportPlan(project, preset, { outputPath: out, annotationFiles: {}, hardwareEncoders: [], hardwareAcceleration: false, rawAudio16k: true });
   const { done } = ffmpeg.runWithProgress(plan.args, () => undefined);
   await done;

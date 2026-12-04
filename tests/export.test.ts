@@ -43,6 +43,11 @@ const asset = (id: string, path: string, extra: Partial<MediaAsset>): MediaAsset
   hasAudio: true, hasVideo: true, createdAt: 0, ...extra,
 });
 
+const imageAsset = (id: string, path: string, extra: Partial<MediaAsset>): MediaAsset => ({
+  id, name: id, path, kind: 'image', role: 'imported', duration: 5, width: 640, height: 360,
+  hasAudio: false, hasVideo: true, createdAt: 0, ...extra,
+});
+
 function buildProject(): Project {
   let p = createProject('export-test', 640, 360, 30);
   p = addAsset(p, asset('screen', screenPath, { role: 'screen', crop: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 } }));
@@ -68,6 +73,7 @@ beforeAll(() => {
 
 describe.skipIf(!candidates.length).each(candidates)('export with $name ffmpeg ($path)', ({ path: ffmpeg }) => {
   const presets = ['mp4-720', 'webm-vp9', 'gif-480', 'm4a-audio'].map((id) => EXPORT_PRESETS.find((p) => p.id === id)!);
+  const stillPresets = ['png-still', 'jpeg-still'].map((id) => EXPORT_PRESETS.find((p) => p.id === id)!);
 
   it.each(presets)('renders $name', (preset) => {
     const p = buildProject();
@@ -84,6 +90,25 @@ describe.skipIf(!candidates.length).each(candidates)('export with $name ffmpeg (
     expect(existsSync(out)).toBe(true);
     // Some older ffmpeg builds report GIF durations unreliably, so only check that the GIF was written.
     if (preset.format !== 'gif') expect(Math.abs(probeDuration(ffmpeg, out) - plan.duration)).toBeLessThan(0.3);
+  }, 120_000);
+
+  it.each(stillPresets)('renders still image $name', (preset) => {
+    const p = createProject('still-test', 640, 360, 30);
+    const project = addAsset(p, imageAsset('still-image', pngPath, { duration: 5 }));
+    const [track] = project.tracks.filter((t) => t.kind === 'video');
+    const r = placeAsset(project, 'still-image', track.id, 0, { x: 0, y: 0, w: 1, h: 1 });
+    const out = join(dir, `${preset.id}-${Math.random().toString(36).slice(2, 6)}.${preset.format}`);
+    const plan = buildExportPlan(r.project, preset, {
+      outputPath: out,
+      annotationFiles: {},
+      hardwareEncoders: [],
+      hardwareAcceleration: false,
+      stillTime: 2,
+    });
+    expect(plan.args).toContain('-frames:v');
+    const r2 = spawnSync(ffmpeg, plan.args, { encoding: 'utf8', timeout: 120_000 });
+    if (r2.status !== 0) throw new Error(r2.stderr.split('\n').slice(-15).join('\n'));
+    expect(existsSync(out)).toBe(true);
   }, 120_000);
 
   it('burns in captions and extracts speech audio', () => {

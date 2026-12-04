@@ -2,18 +2,31 @@
 import type { CaptionSegment } from './types';
 import { uid } from './timeline';
 
+/** Two subtitle lines of ~42 characters, the usual broadcast limit. */
 const MAX_CHARS = 84;
 const MAX_DURATION = 7;
 
 /** Text Whisper tends to produce for silence or noise. */
-const NOISE = /^\s*(\[.*\]|\(.*\)|♪+|thank you\.?|thanks for watching!?|you|\.+|-)\s*$/i;
+const NOISE =
+  /^\s*(\[.*\]|\(.*\)|\*.*\*|♪+|thank you\.?|thanks for watching!?|thank you for watching!?|please subscribe.*|subtitles? by.*|you|bye\.?|\.+|-)\s*$/i;
+
+/** Whitespace-tidy text, drop bracketed sound tags and collapse a phrase Whisper repeated in a loop. */
+export function cleanText(text: string): string {
+  let t = text
+    .replace(/\[[^\]]*\]|\([^)]*\)|♪/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  // "and then and then and then and then" -> "and then"
+  t = t.replace(/\b(.{2,40}?)(?:[\s,.]+\1\b){2,}/gi, '$1');
+  return NOISE.test(t) ? '' : t;
+}
 
 /** Clean, drop noise and split long segments into readable caption lengths (timing split by characters). */
 export function normaliseSegments(raw: { start: number; end: number; text: string }[]): CaptionSegment[] {
   const out: CaptionSegment[] = [];
   for (const r of raw) {
-    const text = r.text.replace(/\s+/g, ' ').trim();
-    if (!text || NOISE.test(text) || !(r.end > r.start)) continue;
+    const text = cleanText(r.text);
+    if (!text || !(r.end > r.start)) continue;
     const pieces = splitText(text);
     const total = pieces.reduce((n, p) => n + p.length, 0);
     let t = r.start;
@@ -28,14 +41,32 @@ export function normaliseSegments(raw: { start: number; end: number; text: strin
 
 function splitText(text: string): string[] {
   if (text.length <= MAX_CHARS) return [text];
+  // Break after sentences first, so a caption doesn't end halfway into the next sentence.
+  const sentences = text.match(/[^.!?。？！]+[.!?。？！]+["')\]]*|[^.!?。？！]+$/g)?.map((x) => x.trim()).filter(Boolean) ?? [text];
+  const pieces: string[] = [];
+  for (const sentence of sentences) {
+    const prev = pieces[pieces.length - 1];
+    if (prev && prev.length + sentence.length + 1 <= MAX_CHARS / 2) pieces[pieces.length - 1] = `${prev} ${sentence}`;
+    else pieces.push(...splitByLength(sentence));
+  }
+  return pieces;
+}
+
+/** Split into roughly equal pieces of at most MAX_CHARS, preferring a break after a comma. */
+function splitByLength(text: string): string[] {
+  if (text.length <= MAX_CHARS) return [text];
   const words = text.split(' ');
+  const count = Math.ceil(text.length / MAX_CHARS);
+  const target = text.length / count;
   const pieces: string[] = [];
   let cur = '';
   for (const w of words) {
-    if ((cur + ' ' + w).trim().length > MAX_CHARS && cur) {
+    const next = cur ? `${cur} ${w}` : w;
+    const atComma = /[,;:]$/.test(cur) && cur.length >= target * 0.6;
+    if (cur && (next.length > MAX_CHARS || cur.length >= target || atComma)) {
       pieces.push(cur);
       cur = w;
-    } else cur = (cur + ' ' + w).trim();
+    } else cur = next;
   }
   if (cur) pieces.push(cur);
   return pieces;
@@ -106,4 +137,18 @@ export function toTranscript(segs: CaptionSegment[], withTimes = true): string {
 
 export function captionAt(segs: CaptionSegment[] | undefined, t: number): CaptionSegment | undefined {
   return segs?.find((s) => t >= s.start && t < s.end);
+}
+
+/** Word-wrap `text` to `width` characters and keep the last `count` lines, joined with a newline. */
+export function lastLines(text: string, width: number, count: number): string {
+  const lines: string[] = [];
+  let line = '';
+  for (const w of text.split(' ').filter(Boolean)) {
+    if (line && line.length + 1 + w.length > width) {
+      lines.push(line);
+      line = w;
+    } else line = line ? `${line} ${w}` : w;
+  }
+  if (line) lines.push(line);
+  return lines.slice(-count).join('\n');
 }

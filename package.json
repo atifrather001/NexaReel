@@ -1,7 +1,7 @@
 {
-  "name": "screen-recorder-app",
-  "productName": "ScreenRecorderApp",
-  "version": "0.4.4",
+  "name": "nexareel",
+  "productName": "NexaReel",
+  "version": "0.5.0",
   "description": "Free screen recorder and video editor for macOS and Windows. An App by NexaSecure Cloud and AI.",
   "main": "out/main/index.js",
   "license": "MIT",
@@ -58,8 +58,8 @@
     "protobufjs": false
   },
   "build": {
-    "appId": "com.nexasecure.screenrecorderapp",
-    "productName": "ScreenRecorderApp",
+    "appId": "com.nexasecure.nexareel",
+    "productName": "NexaReel",
     "directories": {
       "output": "release",
       "buildResources": "resources"
@@ -73,7 +73,7 @@
     "fileAssociations": [
       {
         "ext": "srproj",
-        "name": "ScreenRecorderApp Project",
+        "name": "NexaReel Project",
         "role": "Editor"
       }
     ],
@@ -97,8 +97,8 @@
       "category": "public.app-category.video",
       "hardenedRuntime": false,
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "ScreenRecorderApp records your microphone when you turn it on for a recording.",
-        "NSCameraUsageDescription": "ScreenRecorderApp records your camera when you turn it on for a recording."
+        "NSMicrophoneUsageDescription": "NexaReel records your microphone when you turn it on for a recording.",
+        "NSCameraUsageDescription": "NexaReel records your camera when you turn it on for a recording."
       },
       "extraResources": [
         {
@@ -107,7 +107,8 @@
         }
       ],
       "artifactName": "${productName}-${version}-mac-${arch}.${ext}",
-      "identity": "-"
+      "identity": "-",
+      "icon": "resources/icon.icns"
     },
     "win": {
       "target": [
@@ -126,7 +127,8 @@
             "*.exe"
           ]
         }
-      ]
+      ],
+      "icon": "resources/icon.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -135,13 +137,16 @@
       "createDesktopShortcut": true,
       "artifactName": "${productName}-${version}-windows-x64-setup.${ext}",
       "license": "LICENSE",
-      "shortcutName": "ScreenRecorderApp"
+      "shortcutName": "NexaReel",
+      "installerIcon": "resources/icon.ico",
+      "uninstallerIcon": "resources/icon.ico"
     },
     "linux": {
       "target": [
         "AppImage"
       ],
-      "category": "AudioVideo"
+      "category": "AudioVideo",
+      "icon": "resources/icon.png"
     },
     "extraResources": [
       {
@@ -165,21 +170,21 @@
         "to": "licenses"
       }
     ],
-    "copyright": "Copyright \u00a9 2026 NexaSecure Cloud and AI",
+    "copyright": "Copyright © 2026 NexaSecure Cloud and AI",
     "dmg": {
-      "title": "ScreenRecorderApp ${version}"
+      "title": "NexaReel ${version}"
     },
     "afterSign": "scripts/after-sign.cjs"
   },
   "author": {
     "name": "NexaSecure Cloud and AI"
   },
-  "homepage": "https://github.com/atifrather001/ScreenRecorderApp",
+  "homepage": "https://github.com/atifrather001/NexaReel",
   "repository": {
     "type": "git",
-    "url": "https://github.com/atifrather001/ScreenRecorderApp.git"
+    "url": "https://github.com/atifrather001/NexaReel.git"
   },
   "bugs": {
-    "url": "https://github.com/atifrather001/ScreenRecorderApp/issues"
+    "url": "https://github.com/atifrather001/NexaReel/issues"
   }
 }

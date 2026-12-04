@@ -1,15 +1,15 @@
-# ScreenRecorderApp
+# NexaReel
 
 **An App by NexaSecure Cloud and AI** · free and open source for macOS and Windows
 
 ## Download
 
-Get the latest installer from the [Releases page](https://github.com/atifrather001/ScreenRecorderApp/releases):
+Get the latest installer from the [Releases page](https://github.com/atifrather001/NexaReel/releases):
 | System | File |
 | --- | --- |
-| macOS, Apple silicon (M1 and later) | `ScreenRecorderApp-<version>-mac-arm64.dmg` |
-| macOS, Intel | `ScreenRecorderApp-<version>-mac-x64.dmg` |
-| Windows 10 / 11 (64-bit) | `ScreenRecorderApp-<version>-windows-x64-setup.exe` |
+| macOS, Apple silicon (M1 and later) | `NexaReel-<version>-mac-arm64.dmg` |
+| macOS, Intel | `NexaReel-<version>-mac-x64.dmg` |
+| Windows 10 / 11 (64-bit) | `NexaReel-<version>-windows-x64-setup.exe` |
 
 The builds are not signed with an Apple Developer ID or a Windows certificate yet, so the first launch needs one extra step:
 
@@ -17,7 +17,7 @@ The builds are not signed with an Apple Developer ID or a Windows certificate ye
   **System Settings › Privacy & Security** and click **Open Anyway**. If macOS instead says the app **"is damaged and can't be
   opened"**, run this once in Terminal and open it again:
   ```bash
-  xattr -cr /Applications/ScreenRecorderApp.app
+  xattr -cr /Applications/NexaReel.app
   ```
 - **Windows:** in the SmartScreen prompt choose **More info › Run anyway**.
 
@@ -70,7 +70,7 @@ If the app keeps saying permission is denied even though it's switched on (this 
 update of version 0.4.2 or earlier), reset the entry and allow it again:
 
 ```bash
-tccutil reset ScreenCapture com.nexasecure.screenrecorderapp
+tccutil reset ScreenCapture com.nexasecure.nexareel
 ```
 
 Since 0.4.3 the permission is kept across updates. Keep the app in the Applications folder.
@@ -125,7 +125,7 @@ ffmpeg filter graph (one input per clip, `overlay` for layers and annotations, `
 
 ## License
 
-ScreenRecorderApp is © 2026 NexaSecure Cloud and AI and released under the [MIT License](LICENSE).
+NexaReel is © 2026 NexaSecure Cloud and AI and released under the [MIT License](LICENSE).
 
 The installers bundle third-party software under their own licenses, listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (regenerate with `npm run notices` after changing dependencies).

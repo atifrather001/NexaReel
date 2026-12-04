@@ -131,7 +131,7 @@ export function Recorder() {
       const msg = (err as Error).message;
       toast(
         /Permission|NotAllowed|denied/i.test(msg) && isMac()
-          ? 'Screen recording permission is needed. Allow ScreenRecorderApp (or Electron in development) in System Settings › Privacy & Security › Screen Recording, then restart the app.'
+          ? 'Screen recording permission is needed. Allow NexaReel (or Electron in development) in System Settings › Privacy & Security › Screen Recording, then restart the app.'
           : `Could not start recording: ${msg}`,
         'error',
         isMac() ? { label: 'Open settings', run: () => void window.api.openPermissionSettings('screen') } : undefined,
@@ -215,7 +215,7 @@ export function Recorder() {
         {perm && isMac() && perm.screen !== 'granted' && (
           <div className="mx-6 mt-4 flex items-center gap-3 rounded-lg border border-amber-700/60 bg-amber-950/40 px-4 py-2.5 text-amber-200">
             <span className="flex-1">
-              macOS hasn't given this app Screen Recording access yet. Turn on <b>ScreenRecorderApp</b> in Privacy & Security › Screen Recording, then click{' '}
+              macOS hasn't given this app Screen Recording access yet. Turn on <b>NexaReel</b> in Privacy & Security › Screen Recording, then click{' '}
               <b>Quit & Reopen</b> (macOS only applies the change after a restart). If it's already on, remove it with the − button, add it again and reopen.
             </span>
             <Button size="sm" onClick={() => void window.api.openPermissionSettings('screen')}>

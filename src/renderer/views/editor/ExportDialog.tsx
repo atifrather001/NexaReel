@@ -54,7 +54,7 @@ export function ExportDialog({ onClose }: { onClose: () => void }) {
     const captions = caps.length
       ? { segments: caps.map((c) => ({ start: c.start, end: c.end })), images: caps.map((c) => captionPng(c.text, project)), blank: captionPng('', project) }
       : undefined;
-    const id = await window.api.startExport({ project, preset, outputPath: path, annotationImages, hardwareAcceleration: hw, captions });
+    const id = await window.api.startExport({ project, preset, outputPath: path, annotationImages, hardwareAcceleration: hw, captions, stillTime: project.stillTime ?? preset.stillTime ?? 0 });
     if (running.current) setJob(id);
   };
 

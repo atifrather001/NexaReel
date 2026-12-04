@@ -112,6 +112,8 @@ export interface Project {
   captions?: CaptionSegment[];
   /** Draw captions into the preview and exported video. */
   burnCaptions?: boolean;
+  /** Timeline position (seconds) for PNG/JPEG still exports in the export dialog. */
+  stillTime?: number;
   /** Markdown notes (AI-generated or typed). */
   notes?: string;
 }
@@ -222,8 +224,9 @@ export interface RecordedTrackInfo {
 
 // ---------- Export ----------
 
-export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'mov' | 'm4a';
-export type VideoCodec = 'h264' | 'hevc' | 'vp9' | 'gif' | 'prores' | 'none';
+/** `png` and `jpeg` export a single annotated frame (Snagit-style still capture). */
+export type ExportFormat = 'mp4' | 'webm' | 'gif' | 'mov' | 'm4a' | 'png' | 'jpeg';
+export type VideoCodec = 'h264' | 'hevc' | 'vp9' | 'gif' | 'prores' | 'none' | 'png' | 'jpeg';
 
 export interface ExportPreset {
   id: string;
@@ -237,6 +240,8 @@ export interface ExportPreset {
   /** Quality 0-100; mapped to CRF/bitrate per codec. */
   quality: number;
   audioBitrate: number;
+  /** Timeline position (seconds) for PNG/JPEG still exports in the export dialog. */
+  stillTime?: number;
 }
 
 export interface ExportRequest {
@@ -248,6 +253,8 @@ export interface ExportRequest {
   /** Burned-in captions: one full-canvas PNG data URL per segment plus a transparent blank frame. */
   captions?: { segments: { start: number; end: number }[]; images: string[]; blank: string };
   hardwareAcceleration: boolean;
+  /** Timeline position (seconds) rendered by the still-image formats. Defaults to 0. */
+  stillTime?: number;
 }
 
 export interface ExportProgress {

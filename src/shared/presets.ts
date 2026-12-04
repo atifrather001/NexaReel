@@ -1,9 +1,31 @@
 import type { AppSettings, ExportPreset } from './types';
 
-export const APP_NAME = 'ScreenRecorderApp';
+export const APP_NAME = 'NexaReel';
 export const PROJECT_EXTENSION = 'srproj';
 
 export const EXPORT_PRESETS: ExportPreset[] = [
+  {
+    id: 'png-still',
+    name: 'PNG image',
+    description: 'Lossless still frame of the playhead, with annotations',
+    format: 'png',
+    codec: 'png',
+    height: 0,
+    fps: 0,
+    quality: 100,
+    audioBitrate: 0,
+  },
+  {
+    id: 'jpeg-still',
+    name: 'JPEG image',
+    description: 'Smaller still frame of the playhead, with annotations',
+    format: 'jpeg',
+    codec: 'jpeg',
+    height: 0,
+    fps: 0,
+    quality: 90,
+    audioBitrate: 0,
+  },
   {
     id: 'mp4-1080',
     name: 'MP4 · 1080p',
@@ -148,3 +170,10 @@ export function estimateMBPerMinute(quality: 'standard' | 'high' | 'max', width:
   if (extras.camera) bps += 2_500_000;
   return (bps * 60) / 8 / 1_000_000;
 }
+
+/** Returns true for PNG/JPEG still-image export presets. */
+export function isStillExport(preset: ExportPreset): boolean {
+  return preset.format === 'png' || preset.format === 'jpeg';
+}
+
+export const STILL_EXPORT_PRESETS = EXPORT_PRESETS.filter(isStillExport);

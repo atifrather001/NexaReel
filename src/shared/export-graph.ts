@@ -14,6 +14,8 @@ export interface ExportPlanOptions {
   captionTrack?: string;
   /** Write mono 16 kHz 32-bit float PCM instead of an encoded file (used for transcription). */
   rawAudio16k?: boolean;
+  /** Timeline position (seconds) for PNG/JPEG still exports. Defaults to 0. */
+  stillTime?: number;
 }
 
 export interface ExportPlan {
@@ -44,11 +46,13 @@ export function buildExportPlan(project: Project, preset: ExportPreset, opts: Ex
   const out = outputSize(project, preset);
   const outFps = preset.fps || fps;
   const audioOnly = preset.format === 'm4a';
-  const wantAudio = preset.format !== 'gif';
+  const isStill = preset.format === 'png' || preset.format === 'jpeg';
+  const wantAudio = !isStill && preset.format !== 'gif';
 
   const args: string[] = ['-y', '-hide_banner', '-nostats', '-progress', 'pipe:1'];
   const filters: string[] = [];
   let inputIndex = 0;
+  let stillImageInput = -1;
 
   // ---- Inputs: one per clip, seeked with -ss/-t so ffmpeg only decodes what it needs ----
   interface ClipInput {
@@ -70,7 +74,13 @@ export function buildExportPlan(project: Project, preset: ExportPreset, opts: Ex
       const audible = wantAudio && !track.muted && !clip.muted && clip.volume > 0 && asset.hasAudio;
       if (!visible && !audible) continue;
       if (asset.kind === 'image') {
-        args.push('-loop', '1', '-framerate', String(fps), '-t', f(clipLength(clip)), '-i', asset.path);
+        if (isStill) {
+          // Still image: single frame from the image asset directly
+          stillImageInput = inputIndex++;
+          args.push('-i', asset.path);
+        } else {
+          args.push('-loop', '1', '-framerate', String(fps), '-t', f(clipLength(clip)), '-i', asset.path);
+        }
       } else {
         args.push('-ss', f(clip.in), '-t', f(clipLength(clip)), '-i', asset.path);
       }
@@ -100,7 +110,11 @@ export function buildExportPlan(project: Project, preset: ExportPreset, opts: Ex
 
   // ---- Video graph ----
   let videoLabel = '';
-  if (!audioOnly) {
+  if (isStill) {
+    // Still image: scale to output size and output as rgb24
+    filters.push(`[${stillImageInput}:v]scale=${out.width}:${out.height}:flags=lanczos,format=rgb24[vout]`);
+    videoLabel = 'vout';
+  } else if (!audioOnly) {
     filters.push(`color=c=${project.background.replace('#', '0x')}:s=${W}x${H}:r=${fps}:d=${f(duration)},format=yuv420p[base0]`);
     let cur = 'base0';
     let n = 0;
@@ -179,6 +193,10 @@ export function buildExportPlan(project: Project, preset: ExportPreset, opts: Ex
       filters.push(`[${cur}]${tail.join(',')}[vout]`);
     }
     videoLabel = 'vout';
+  } else if (isStill) {
+    // Still export with no video content: create a blank canvas at output size
+    filters.push(`color=c=${project.background.replace('#', '0x')}:s=${out.width}x${out.height}:r=${fps}:d=0.04,format=rgb24[vout]`);
+    videoLabel = 'vout';
   }
 
   // ---- Audio graph ----
@@ -210,14 +228,30 @@ export function buildExportPlan(project: Project, preset: ExportPreset, opts: Ex
   if (audioLabel) args.push('-map', `[${audioLabel}]`);
 
   // ---- Encoders ----
-  args.push(...videoCodecArgs(preset, opts, out.width * out.height));
+  if (isStill) {
+    // PNG/JPEG still: single frame with correct codec
+    if (preset.format === 'png') {
+      args.push('-c:v', 'png', '-pix_fmt', 'rgb24');
+    } else if (preset.format === 'jpeg') {
+      args.push('-c:v', 'mjpeg', '-pix_fmt', 'yuv420p', '-q:v', String(preset.quality));
+    } else {
+      args.push(...videoCodecArgs(preset, opts, out.width * out.height));
+    }
+  } else {
+    args.push(...videoCodecArgs(preset, opts, out.width * out.height));
+  }
   if (audioLabel && opts.rawAudio16k) args.push('-ac', '1', '-ar', '16000', '-f', 'f32le');
   else if (audioLabel) args.push(...audioCodecArgs(preset));
   else args.push('-an');
 
   if (!opts.rawAudio16k && (preset.format === 'mp4' || preset.format === 'mov' || preset.format === 'm4a')) args.push('-movflags', '+faststart');
   if (videoLabel) args.push('-r', String(outFps));
-  args.push('-t', f(duration), opts.outputPath);
+  if (isStill) {
+    // PNG/JPEG: single frame
+    args.push('-frames:v', '1', opts.outputPath);
+  } else {
+    args.push('-t', f(duration), opts.outputPath);
+  }
 
   return { args, duration, width: out.width, height: out.height, fps: outFps };
 }

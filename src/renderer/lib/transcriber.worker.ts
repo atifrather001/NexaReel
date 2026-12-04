@@ -3,7 +3,7 @@ import { env, pipeline, type AutomaticSpeechRecognitionPipeline } from '@hugging
 
 type Msg =
   | { type: 'load'; model: string; ortBase: string }
-  | { type: 'transcribe'; id: number; audio: Float32Array; language: string };
+  | { type: 'transcribe'; id: number; audio: Float32Array; language: string; timestamps?: boolean };
 
 let asr: AutomaticSpeechRecognitionPipeline | null = null;
 let loadedModel = '';
@@ -43,14 +43,18 @@ self.onmessage = async (e: MessageEvent<Msg>) => {
     if (m.type === 'load') await load(m.model, m.ortBase);
     else if (m.type === 'transcribe') {
       if (!asr) throw new Error('Speech model is not loaded');
+      const dur = m.audio.length / 16000;
+      const timestamps = m.timestamps !== false;
+      // Short clips go through Whisper in one pass; the 30s chunking (with overlap) is only for long audio.
+      const long = dur > 28;
       const out = (await asr(m.audio, {
-        return_timestamps: true,
-        chunk_length_s: 30,
-        stride_length_s: 5,
+        return_timestamps: timestamps,
+        ...(long ? { chunk_length_s: 30, stride_length_s: 5 } : {}),
         language: m.language === 'auto' ? 'english' : m.language,
         task: 'transcribe',
-      })) as { text: string; chunks?: { timestamp: [number, number | null]; text: string }[] };
-      const dur = m.audio.length / 16000;
+        // Stops Whisper looping on one phrase ("thank you thank you thank you…").
+        no_repeat_ngram_size: 4,
+      } as Record<string, unknown>)) as { text: string; chunks?: { timestamp: [number, number | null]; text: string }[] };
       const chunks = out.chunks?.length ? out.chunks : [{ timestamp: [0, dur] as [number, number], text: out.text }];
       post({
         type: 'result',
