@@ -320,7 +320,7 @@ function trayIcon(recording: boolean): Electron.NativeImage {
     img.setTemplateImage(!recording);
     return img;
   }
-  return nativeImage.createFromPath(resourcePath('icon.png')).resize({ width: 16, height: 16 });
+  return nativeImage.createFromPath(resourcePath('tray', 'trayWin.png'));
 }
 
 function buildTrayMenu(): void {
