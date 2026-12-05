@@ -23,3 +23,37 @@ input[type='range'] { accent-color: theme('colors.accent.500'); }
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
 }
+
+/* Home: NexaReel brand (neon cyan → blue → violet, from the app icon) */
+.home-bg {
+  background:
+    radial-gradient(900px 520px at 78% -8%, rgba(79, 123, 255, 0.16), transparent 60%),
+    radial-gradient(700px 480px at 8% 18%, rgba(34, 230, 255, 0.07), transparent 60%),
+    radial-gradient(800px 600px at 100% 100%, rgba(177, 77, 255, 0.08), transparent 60%),
+    #080b1a;
+}
+.brand-text {
+  background: linear-gradient(90deg, #5ef2ff 0%, #5b8cff 50%, #c45cff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.brand-btn {
+  background: linear-gradient(100deg, #12c6e6 0%, #4f7bff 52%, #a34dff 100%);
+  box-shadow: 0 10px 30px -8px rgba(79, 123, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+}
+.brand-btn:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 14px 36px -8px rgba(79, 123, 255, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.3); }
+.brand-card {
+  background: linear-gradient(135deg, rgba(18, 198, 230, 0.9), rgba(79, 123, 255, 0.9) 55%, rgba(163, 77, 255, 0.9));
+  box-shadow: 0 12px 30px -12px rgba(79, 123, 255, 0.7);
+}
+.brand-frame {
+  background: linear-gradient(135deg, rgba(34, 230, 255, 0.7), rgba(79, 123, 255, 0.4) 50%, rgba(177, 77, 255, 0.7));
+  box-shadow: 0 30px 80px -20px rgba(8, 12, 40, 0.9), 0 0 50px -10px rgba(79, 123, 255, 0.35);
+}
+@keyframes home-float-a { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes home-float-b { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+.float-a { animation: home-float-a 6s ease-in-out infinite; }
+.float-b { animation: home-float-b 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .float-a, .float-b { animation: none; } }

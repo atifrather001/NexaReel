@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { clsx } from 'clsx';
-import { Clapperboard, Home as HomeIcon, Settings as SettingsIcon, Video } from 'lucide-react';
+import { Clapperboard, Home as HomeIcon, Info, Settings as SettingsIcon, User, Video } from 'lucide-react';
 import { useApp, View } from './store/app';
 import { Toasts } from './components/ui';
 import { Home } from './views/Home';
@@ -140,7 +140,10 @@ export function App() {
 
   return (
     <div className="flex h-full">
-      <aside className={clsx('drag flex w-[68px] shrink-0 flex-col items-center gap-1 border-r border-ink-800 bg-ink-900 pb-3', isMac() ? 'pt-11' : 'pt-3')}>
+      <aside className={clsx('drag flex w-[68px] shrink-0 flex-col items-center gap-1 border-r border-ink-800 bg-ink-900 pb-3', isMac() ? 'pt-10' : 'pt-3')}>
+        <button className="no-drag mb-3 rounded-xl transition-transform hover:scale-105" title="NexaReel" onClick={() => setView('home')}>
+          <img src="./icon.png" alt="NexaReel" className="h-10 w-10" draggable={false} />
+        </button>
         {nav.map((n) => (
           <button
             key={n.id}
@@ -155,6 +158,22 @@ export function App() {
             {n.label}
           </button>
         ))}
+        <div className="flex-1" />
+        <button
+          onClick={() => window.api.openAbout()}
+          className="no-drag flex w-14 flex-col items-center gap-1 rounded-lg py-2 text-[10.5px] font-medium text-ink-400 transition-colors hover:bg-ink-850 hover:text-ink-200"
+        >
+          <Info size={18} />
+          About
+        </button>
+        <div
+          className="no-drag mt-2 flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-cyan-400 via-blue-500 to-violet-500 p-[1.5px]"
+          title="Local account, no sign-in needed"
+        >
+          <span className="flex h-full w-full items-center justify-center rounded-full bg-ink-900 text-ink-200">
+            <User size={16} />
+          </span>
+        </div>
       </aside>
       <main className="relative min-w-0 flex-1">
         {view === 'home' && <Home />}

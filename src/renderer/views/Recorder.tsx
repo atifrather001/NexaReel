@@ -12,7 +12,11 @@ import { quickStart } from '../App';
 import { transcriber } from '../lib/transcriber';
 import { Captions } from 'lucide-react';
 
-type Mode = 'screen' | 'area' | 'window';
+export type RecordMode = 'screen' | 'area' | 'window';
+type Mode = RecordMode;
+
+/** Set by Home's mode tabs so the Recorder opens on the chosen kind of capture. */
+export const recorderIntent: { mode: RecordMode | null } = { mode: null };
 
 export function Recorder() {
   const settings = useApp((s) => s.settings)!;
@@ -21,7 +25,12 @@ export function Recorder() {
   const rec = settings.recording;
 
   const [sources, setSources] = useState<ScreenSource[] | null>(null);
-  const [mode, setMode] = useState<Mode>('screen');
+  const [mode, setMode] = useState<Mode>(() => {
+    const m = recorderIntent.mode ?? 'screen';
+    recorderIntent.mode = null;
+    return m;
+  });
+  const initialMode = useRef(mode);
   const [selected, setSelected] = useState<string | null>(null);
   const [region, setRegion] = useState<Rect | null>(null);
   const [mics, setMics] = useState<MediaDeviceInfo[]>([]);
@@ -37,7 +46,8 @@ export function Recorder() {
     try {
       const list = await window.api.getSources();
       setSources(list);
-      setSelected((cur) => (cur && list.some((s) => s.id === cur) ? cur : (list.find((s) => s.kind === 'screen')?.id ?? null)));
+      const kind = initialMode.current === 'window' ? 'window' : 'screen';
+      setSelected((cur) => (cur && list.some((s) => s.id === cur) ? cur : (list.find((s) => s.kind === kind)?.id ?? list.find((s) => s.kind === 'screen')?.id ?? null)));
     } catch (err) {
       toast(`Could not list screens: ${(err as Error).message}`, 'error');
       setSources([]);
