@@ -1,7 +1,7 @@
 {
   "name": "nexareel",
   "productName": "NexaReel",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Free screen recorder and video editor for macOS and Windows. An App by NexaSecure Cloud and AI.",
   "main": "out/main/index.js",
   "license": "MIT",
@@ -55,7 +55,8 @@
     "fsevents@2.3.3": true,
     "electron-winstaller@5.4.0": true,
     "onnxruntime-node": false,
-    "protobufjs": false
+    "protobufjs": false,
+    "electron@45.4.1": true
   },
   "build": {
     "appId": "com.nexasecure.nexareel",
