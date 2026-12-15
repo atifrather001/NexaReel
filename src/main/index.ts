@@ -255,7 +255,12 @@ function buildMenu(): void {
     },
     {
       label: 'Record',
-      submenu: [item('New Recording…', 'new-recording', 'CmdOrCtrl+R'), { type: 'separator' }, ...recordingItems(true)],
+      submenu: [
+        item('New Recording…', 'new-recording', 'CmdOrCtrl+R'),
+        item('Test Speaker and Microphone…', 'sound-check', 'CmdOrCtrl+Shift+T'),
+        { type: 'separator' },
+        ...recordingItems(true),
+      ],
     },
     {
       label: 'View',

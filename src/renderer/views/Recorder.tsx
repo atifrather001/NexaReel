@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { clsx } from 'clsx';
 import { AppWindow, Camera, Crop, Mic, Monitor, RefreshCw, Volume2 } from 'lucide-react';
 import type { PermissionStatus, Rect, ScreenSource } from '@shared/types';
+import { openSoundCheck } from '../components/SoundCheck';
 import { useApp } from '../store/app';
 import { Button, Field, Select, Toggle } from '../components/ui';
 import { recorder } from '../lib/recorder-engine';
@@ -283,7 +284,12 @@ export function Recorder() {
       <aside className="flex w-[340px] shrink-0 flex-col border-l border-ink-800 bg-ink-900">
         <div className="drag h-14 shrink-0" />
         <div className="min-h-0 flex-1 space-y-1 overflow-auto px-5">
-          <SectionTitle>Audio</SectionTitle>
+          <div className="flex items-center justify-between">
+            <SectionTitle>Audio</SectionTitle>
+            <button className="pt-3 text-[11.5px] font-medium text-accent-400 hover:text-accent-400/80 disabled:opacity-40" disabled={active} onClick={() => openSoundCheck()}>
+              Test speaker and mic
+            </button>
+          </div>
           <Field label="System audio" hint={isMac() ? 'What you hear (macOS 13 or later)' : 'What you hear on this computer'}>
             <Volume2 size={15} className="text-ink-400" />
             <Toggle checked={rec.systemAudio} onChange={(v) => void updateSettings({ recording: { systemAudio: v } })} />

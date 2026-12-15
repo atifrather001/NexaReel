@@ -30,7 +30,8 @@ export type MenuAction =
   | 'split'
   | 'delete'
   | 'settings'
-  | 'home';
+  | 'home'
+  | 'sound-check';
 
 /** What is being recorded, so the main process can frame it with a border. */
 export interface RecordingTarget {

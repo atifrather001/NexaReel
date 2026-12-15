@@ -8,6 +8,7 @@ import {
   Crop,
   FileVideo,
   FolderOpen,
+  Headphones,
   Monitor,
   MoreHorizontal,
   Plus,
@@ -22,6 +23,7 @@ import { useApp } from '../store/app';
 import { formatTime, isMac, timeAgo } from '../lib/format';
 import { importMedia, newProject, openProjectDialog, openProjectPath } from '../lib/actions';
 import { recorderIntent, type RecordMode } from './Recorder';
+import { openSoundCheck } from '../components/SoundCheck';
 
 const MODES: { id: RecordMode; label: string; icon: React.ReactNode }[] = [
   { id: 'screen', label: 'Full screen', icon: <Monitor size={14} /> },
@@ -105,6 +107,14 @@ export function Home() {
             </span>
           )}
           <button
+            className="flex items-center gap-1.5 rounded-lg border border-white/[0.06] bg-white/[0.03] px-2.5 py-1 text-[11.5px] text-ink-300 transition-colors hover:border-white/15 hover:text-white"
+            title="Test your speaker and microphone"
+            onClick={() => openSoundCheck()}
+          >
+            <Headphones size={13} className="text-cyan-300" />
+            Sound check
+          </button>
+          <button
             className="rounded-lg p-2 text-ink-400 transition-colors hover:bg-white/[0.06] hover:text-white"
             title="Settings"
             onClick={() => setView('settings')}
@@ -152,6 +162,13 @@ export function Home() {
                 >
                   <FolderOpen size={16} />
                   Open project
+                </button>
+                <button
+                  onClick={() => openSoundCheck()}
+                  className="flex items-center gap-2 rounded-xl px-3 py-3 text-[14px] font-medium text-ink-300 transition-colors hover:text-white"
+                >
+                  <Headphones size={16} className="text-cyan-300" />
+                  Test speaker and mic
                 </button>
               </div>
               <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] text-ink-400">

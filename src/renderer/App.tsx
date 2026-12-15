@@ -3,6 +3,7 @@ import { clsx } from 'clsx';
 import { Clapperboard, Home as HomeIcon, Info, Settings as SettingsIcon, User, Video } from 'lucide-react';
 import { useApp, View } from './store/app';
 import { Toasts } from './components/ui';
+import { SoundCheckHost, openSoundCheck } from './components/SoundCheck';
 import { Home } from './views/Home';
 import { Recorder } from './views/Recorder';
 import { Settings } from './views/Settings';
@@ -89,6 +90,9 @@ export function App() {
             break;
           case 'home':
             s.setView('home');
+            break;
+          case 'sound-check':
+            openSoundCheck();
             break;
         }
       }),
@@ -181,6 +185,7 @@ export function App() {
         {view === 'editor' && project && <Editor />}
         {view === 'settings' && <Settings />}
       </main>
+      <SoundCheckHost />
       <Toasts />
     </div>
   );
