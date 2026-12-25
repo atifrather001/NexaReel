@@ -228,7 +228,7 @@ export function createCaptionBar(display: Display): BrowserWindow {
 export function createAboutWindow(parent?: BrowserWindow | null): BrowserWindow {
   const win = new BrowserWindow({
     width: 460,
-    height: 610,
+    height: 700,
     resizable: false,
     minimizable: false,
     maximizable: false,
@@ -243,6 +243,29 @@ export function createAboutWindow(parent?: BrowserWindow | null): BrowserWindow 
   });
   win.once('ready-to-show', () => win.show());
   loadRoute(win, '/about');
+  return secure(win);
+}
+
+/** Small window for Check for Updates in the menus. */
+export function createUpdateWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 440,
+    height: 210,
+    useContentSize: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    show: false,
+    title: 'Check for Updates',
+    backgroundColor: '#0b0d12',
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    autoHideMenuBar: true,
+    webPreferences: webPreferences(),
+  });
+  win.setMenu(null);
+  win.once('ready-to-show', () => win.show());
+  loadRoute(win, '/updates');
   return secure(win);
 }
 

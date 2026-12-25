@@ -8,6 +8,7 @@ import {
   ipcMain,
   Menu,
   nativeImage,
+  net,
   Tray,
   MenuItemConstructorOptions,
   screen,
@@ -21,6 +22,7 @@ import { APP_NAME, PROJECT_EXTENSION } from '@shared/presets';
 import { COPYRIGHT_YEAR, ISSUES_URL, PUBLISHER, REPO_URL, TAGLINE } from '@shared/about';
 import { readFileSync } from 'fs';
 import type { ContextMenuItem, DeepPartial, MenuAction, RecordingTarget, RegionContext } from '@shared/api';
+import type { UpdateAction } from '@shared/updates';
 import type { AppSettings, Project, RecorderCommand, RecorderStatus, Rect, ScreenSource } from '@shared/types';
 import { SettingsStore } from './settings';
 import { ffmpeg } from './ffmpeg';
@@ -29,8 +31,10 @@ import { readProject, summary, writeProject } from './projects';
 import { cancelAll, cancelExport, extractSpeechAudio, startExport } from './exporter';
 import { generateNotes, hasApiKey, setApiKey } from './ai';
 import { writeFileSync } from 'fs';
+import { createUpdater } from './updates';
+import { installerName } from './installers';
 import { handleMediaProtocol, registerMediaScheme } from './media-protocol';
-import { createAboutWindow, createControlBar, createCountdown, createMainWindow, createCaptionBar, createRecordingBorder, createRegionSelector, displayById } from './windows';
+import { createAboutWindow, createControlBar, createCountdown, createMainWindow, createCaptionBar, createRecordingBorder, createRegionSelector, createUpdateWindow, displayById } from './windows';
 
 app.setName(APP_NAME);
 app.setAboutPanelOptions({ applicationName: APP_NAME, copyright: `© ${COPYRIGHT_YEAR} ${PUBLISHER}`, credits: TAGLINE, website: REPO_URL });
@@ -156,6 +160,37 @@ function openAbout(): void {
   aboutWin.on('closed', () => (aboutWin = null));
 }
 
+// ---- Check for Updates: the work is in updates.ts. The update window (from the menus), About and Settings show its state ----
+let updateWin: BrowserWindow | null = null;
+const updater = createUpdater({
+  appName: APP_NAME,
+  version: app.getVersion(),
+  repoUrl: REPO_URL,
+  platform: process.platform,
+  // An Intel copy running on an Apple silicon Mac gets the Apple silicon build.
+  installerName: (version) => installerName(version, process.platform, app.runningUnderARM64Translation ? 'arm64' : process.arch),
+  downloadsDir: () => app.getPath('downloads'),
+  fetch: (url, init) => net.fetch(url, init),
+  openPath: (file) => shell.openPath(file),
+  reveal: (file) => shell.showItemInFolder(file),
+  saveHint: 'Save any open project first.',
+  onState: (state) => {
+    for (const w of [mainWindow, aboutWin, updateWin]) if (w && !w.isDestroyed()) w.webContents.send('updates:state', state);
+  },
+});
+
+/** From the menus: check right away and show the result in its own small window. */
+function checkForUpdates(): void {
+  void updater.run();
+  if (updateWin && !updateWin.isDestroyed()) {
+    updateWin.show();
+    updateWin.focus();
+    return;
+  }
+  updateWin = createUpdateWindow();
+  updateWin.on('closed', () => (updateWin = null));
+}
+
 function noticesPath(): string {
   return app.isPackaged ? join(process.resourcesPath, 'THIRD_PARTY_NOTICES.md') : join(__dirname, '../../resources/THIRD_PARTY_NOTICES.md');
 }
@@ -206,6 +241,7 @@ function buildMenu(): void {
             label: APP_NAME,
             submenu: [
               { label: `About ${APP_NAME}`, click: () => openAbout() },
+              { label: 'Check for Updates…', click: checkForUpdates },
               { type: 'separator' },
               item('Settings…', 'settings', 'CmdOrCtrl+,'),
               { type: 'separator' },
@@ -293,7 +329,13 @@ function buildMenu(): void {
         { type: 'separator' },
         { label: 'Open Recordings Folder', click: () => void shell.openPath(settings.get().recording.outputDirectory) },
         { label: 'Privacy & Security Settings…', visible: isMac, click: () => void shell.openExternal('x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture') },
-        ...(isMac ? [] : [{ type: 'separator' } as MenuItemConstructorOptions, { label: `About ${APP_NAME}`, click: () => openAbout() }]),
+        ...(isMac
+          ? []
+          : [
+              { type: 'separator' } as MenuItemConstructorOptions,
+              { label: 'Check for Updates…', click: checkForUpdates },
+              { label: `About ${APP_NAME}`, click: () => openAbout() },
+            ]),
       ],
     },
   ];
@@ -353,6 +395,7 @@ function buildTrayMenu(): void {
       { label: 'Open Recordings Folder', click: () => void shell.openPath(settings.get().recording.outputDirectory) },
       { type: 'separator' },
       { label: 'Settings…', click: () => menuAction('settings') },
+      { label: 'Check for Updates…', click: checkForUpdates },
       { label: `About ${APP_NAME}`, click: () => openAbout() },
       { label: `Quit ${APP_NAME}`, role: 'quit' },
     ]),
@@ -694,6 +737,15 @@ function setupIpc(): void {
     app.relaunch();
     app.exit(0);
   });
+
+  // ---- Check for Updates ----
+  ipcMain.handle('updates:get', () => updater.state());
+  ipcMain.on('updates:act', (_e, action: UpdateAction) => {
+    if (action === 'run') void updater.run();
+    else if (action === 'cancel') updater.cancel();
+    else if (action === 'quit') app.quit();
+  });
+  ipcMain.on('updates:close', () => updateWin?.close());
 
   // ---- Native context menus ----
   ipcMain.handle('menu:popup', (e, items: ContextMenuItem[]) => {
