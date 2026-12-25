@@ -151,5 +151,6 @@ export interface DesktopAPI {
   // Check for Updates
   updateState(): Promise<UpdateState>;
   updateAct(action: UpdateAction): void;
+  closeUpdateWindow(): void;
   onUpdateState(cb: (s: UpdateState) => void): () => void;
 }

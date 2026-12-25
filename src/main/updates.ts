@@ -69,17 +69,25 @@ export function createUpdater(opts: UpdaterOptions) {
   const app = opts.appName;
   let controller: AbortController | null = null;
 
-  // What the button and the line beside it say. About and Settings both show these as they are.
+  // What the button, the line beside it and the update window's title say.
   function describe(p: Progress): UpdateState {
     const mb = (n: number) => Math.round((n || 0) / 1e6);
     const base = { status: p.status, current: opts.version };
     switch (p.status) {
       case 'checking':
-        return { ...base, text: 'Checking for updates…', button: 'Cancel', action: 'cancel' };
+        return { ...base, title: 'Checking for updates…', text: 'Checking for updates…', button: 'Cancel', action: 'cancel' };
       case 'current':
-        return { ...base, text: `${app} ${opts.version} is the newest version.`, button: 'Check for Updates', action: 'run' };
+        return { ...base, title: "You're up to date", text: `${app} ${opts.version} is the newest version.`, button: 'Check for Updates', action: 'run' };
       case 'downloading':
-        return { ...base, text: `Downloading ${app} ${p.version}: ${mb(p.received)} of ${mb(p.total)} MB`, button: 'Cancel', action: 'cancel' };
+        return {
+          ...base,
+          title: 'A new version is available',
+          text: `Downloading ${app} ${p.version}: ${mb(p.received)} of ${mb(p.total)} MB`,
+          button: 'Cancel',
+          action: 'cancel',
+          received: p.received,
+          total: p.total,
+        };
       case 'ready': {
         const how = !p.opened
           ? `It's in your Downloads folder. Quit ${app}, then open it from there.`
@@ -87,12 +95,12 @@ export function createUpdater(opts: UpdaterOptions) {
             ? `Quit ${app}, then drag the new one into Applications and choose Replace.`
             : `Quit ${app}, then follow the installer.`;
         const text = [`${app} ${p.version} is downloaded.`, how, opts.saveHint].filter(Boolean).join(' ');
-        return { ...base, text, button: `Quit ${app}`, action: 'quit' };
+        return { ...base, title: `${app} ${p.version} is ready to install`, text, button: `Quit ${app}`, action: 'quit' };
       }
       case 'error':
-        return { ...base, text: p.error, button: 'Try Again', action: 'run' };
+        return { ...base, title: "The update didn't finish", text: p.error, button: 'Try Again', action: 'run' };
       default:
-        return { ...base, text: '', button: 'Check for Updates', action: 'run' };
+        return { ...base, title: 'Check for Updates', text: '', button: 'Check for Updates', action: 'run' };
     }
   }
 

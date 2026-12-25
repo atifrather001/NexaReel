@@ -74,6 +74,7 @@ const api: DesktopAPI = {
 
   updateState: () => ipcRenderer.invoke('updates:get'),
   updateAct: (action) => ipcRenderer.send('updates:act', action),
+  closeUpdateWindow: () => ipcRenderer.send('updates:close'),
   onUpdateState: (cb) => listen('updates:state', cb),
 };
 

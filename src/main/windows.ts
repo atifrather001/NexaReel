@@ -246,6 +246,29 @@ export function createAboutWindow(parent?: BrowserWindow | null): BrowserWindow 
   return secure(win);
 }
 
+/** Small window for Check for Updates in the menus. */
+export function createUpdateWindow(): BrowserWindow {
+  const win = new BrowserWindow({
+    width: 440,
+    height: 210,
+    useContentSize: true,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    show: false,
+    title: 'Check for Updates',
+    backgroundColor: '#0b0d12',
+    titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+    autoHideMenuBar: true,
+    webPreferences: webPreferences(),
+  });
+  win.setMenu(null);
+  win.once('ready-to-show', () => win.show());
+  loadRoute(win, '/updates');
+  return secure(win);
+}
+
 export function displayById(id: string | undefined): Display {
   return screen.getAllDisplays().find((d) => String(d.id) === String(id)) ?? screen.getPrimaryDisplay();
 }

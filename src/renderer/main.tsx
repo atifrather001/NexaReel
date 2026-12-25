@@ -8,6 +8,7 @@ import { RegionSelector } from './overlays/RegionSelector';
 import { Border } from './overlays/Border';
 import { LiveCaption } from './overlays/LiveCaption';
 import { About } from './overlays/About';
+import { Updates } from './overlays/Updates';
 
 class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -29,8 +30,8 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { err
 }
 
 const route = window.location.hash.replace(/^#/, '') || '/';
-const overlay = route.startsWith('/controlbar') ? ControlBar : route.startsWith('/countdown') ? Countdown : route.startsWith('/region') ? RegionSelector : route.startsWith('/border') ? Border : route.startsWith('/captions') ? LiveCaption : route.startsWith('/about') ? About : null;
-const isTransparent = overlay && overlay !== About;
+const overlay = route.startsWith('/controlbar') ? ControlBar : route.startsWith('/countdown') ? Countdown : route.startsWith('/region') ? RegionSelector : route.startsWith('/border') ? Border : route.startsWith('/captions') ? LiveCaption : route.startsWith('/about') ? About : route.startsWith('/updates') ? Updates : null;
+const isTransparent = overlay && overlay !== About && overlay !== Updates;
 if (isTransparent) document.documentElement.classList.add('transparent-window');
 const Root = overlay ?? App;
 

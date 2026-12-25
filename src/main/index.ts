@@ -34,7 +34,7 @@ import { writeFileSync } from 'fs';
 import { createUpdater } from './updates';
 import { installerName } from './installers';
 import { handleMediaProtocol, registerMediaScheme } from './media-protocol';
-import { createAboutWindow, createControlBar, createCountdown, createMainWindow, createCaptionBar, createRecordingBorder, createRegionSelector, displayById } from './windows';
+import { createAboutWindow, createControlBar, createCountdown, createMainWindow, createCaptionBar, createRecordingBorder, createRegionSelector, createUpdateWindow, displayById } from './windows';
 
 app.setName(APP_NAME);
 app.setAboutPanelOptions({ applicationName: APP_NAME, copyright: `© ${COPYRIGHT_YEAR} ${PUBLISHER}`, credits: TAGLINE, website: REPO_URL });
@@ -160,7 +160,8 @@ function openAbout(): void {
   aboutWin.on('closed', () => (aboutWin = null));
 }
 
-// ---- Check for Updates: the work is in updates.ts; About and Settings both show its state ----
+// ---- Check for Updates: the work is in updates.ts. The update window (from the menus), About and Settings show its state ----
+let updateWin: BrowserWindow | null = null;
 const updater = createUpdater({
   appName: APP_NAME,
   version: app.getVersion(),
@@ -174,14 +175,20 @@ const updater = createUpdater({
   reveal: (file) => shell.showItemInFolder(file),
   saveHint: 'Save any open project first.',
   onState: (state) => {
-    for (const w of [mainWindow, aboutWin]) if (w && !w.isDestroyed()) w.webContents.send('updates:state', state);
+    for (const w of [mainWindow, aboutWin, updateWin]) if (w && !w.isDestroyed()) w.webContents.send('updates:state', state);
   },
 });
 
-/** From the menus: show the About window, where the progress is, and start. */
+/** From the menus: check right away and show the result in its own small window. */
 function checkForUpdates(): void {
-  openAbout();
-  if (updater.state().status !== 'ready') void updater.run();
+  void updater.run();
+  if (updateWin && !updateWin.isDestroyed()) {
+    updateWin.show();
+    updateWin.focus();
+    return;
+  }
+  updateWin = createUpdateWindow();
+  updateWin.on('closed', () => (updateWin = null));
 }
 
 function noticesPath(): string {
@@ -738,6 +745,7 @@ function setupIpc(): void {
     else if (action === 'cancel') updater.cancel();
     else if (action === 'quit') app.quit();
   });
+  ipcMain.on('updates:close', () => updateWin?.close());
 
   // ---- Native context menus ----
   ipcMain.handle('menu:popup', (e, items: ContextMenuItem[]) => {
