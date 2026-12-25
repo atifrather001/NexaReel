@@ -71,6 +71,10 @@ const api: DesktopAPI = {
   openExternal: (url) => ipcRenderer.invoke('shell:external', url),
   openAbout: () => ipcRenderer.send('about:open'),
   relaunch: () => ipcRenderer.send('app:relaunch'),
+
+  updateState: () => ipcRenderer.invoke('updates:get'),
+  updateAct: (action) => ipcRenderer.send('updates:act', action),
+  onUpdateState: (cb) => listen('updates:state', cb),
 };
 
 contextBridge.exposeInMainWorld('api', api);

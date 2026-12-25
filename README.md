@@ -21,6 +21,13 @@ The builds are not signed with an Apple Developer ID or a Windows certificate ye
   ```
 - **Windows:** in the SmartScreen prompt choose **More info › Run anyway**.
 
+### Updating
+
+Click **Check for Updates** in **Settings**, in **About**, or in the app, menu bar or tray menu. If there's a newer release,
+NexaReel downloads the right installer for your computer into Downloads, checks it against the checksum GitHub publishes,
+and opens it. Quit NexaReel and finish the install as usual. NexaReel only looks for updates when you click. Versions up to
+0.5.3 don't have the button, so download the next version once by hand.
+
 A desktop screen recorder and video editor for macOS, Windows and Linux, built with Electron, React and ffmpeg.
 
 Record your screen (or one window, or a dragged-out area) with microphone, system audio and camera, then trim,

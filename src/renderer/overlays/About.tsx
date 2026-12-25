@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { Copy, ExternalLink, Globe, Bug, FileText, ArrowLeft } from 'lucide-react';
 import type { AboutInfo } from '@shared/api';
 import { isMac } from '../lib/format';
+import { useUpdates } from '../lib/updates';
 
 export function About() {
   const [info, setInfo] = useState<AboutInfo | null>(null);
   const [notices, setNotices] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const update = useUpdates();
   useEffect(() => {
     void window.api.aboutInfo().then(setInfo);
   }, []);
@@ -38,7 +40,20 @@ export function About() {
       <img src="./icon.png" alt="" className="h-24 w-24" draggable={false} />
       <h1 className="mt-3 text-xl font-semibold text-white">{info.name}</h1>
       <div className="mt-0.5 text-[13px] text-ink-400">Version {info.version}</div>
-      <div className="mt-3 text-[13px] font-medium text-accent-400">{info.tagline}</div>
+      {update && (
+        <div className="no-drag mt-3 flex flex-col items-center">
+          <button
+            onClick={() => window.api.updateAct(update.action)}
+            className="rounded-lg border border-ink-700 bg-ink-850 px-4 py-1.5 text-xs text-ink-200 hover:border-ink-500"
+          >
+            {update.button}
+          </button>
+          <p role="status" className={`mt-2 min-h-[36px] text-xs leading-[18px] ${update.status === 'error' ? 'text-rose-400' : 'text-ink-300'}`}>
+            {update.text}
+          </p>
+        </div>
+      )}
+      <div className="mt-1 text-[13px] font-medium text-accent-400">{info.tagline}</div>
       <p className="mt-3 text-xs leading-relaxed text-ink-400">
         A free screen recorder and video editor for macOS and Windows. Record your screen, camera and voice, edit on a timeline, add captions and AI notes, and
         export anywhere.

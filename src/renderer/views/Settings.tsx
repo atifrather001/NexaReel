@@ -3,6 +3,7 @@ import type { FFmpegInfo } from '@shared/types';
 import { useApp } from '../store/app';
 import { Button, Field, Select, Toggle } from '../components/ui';
 import { isMac } from '../lib/format';
+import { useUpdates } from '../lib/updates';
 
 export function Settings() {
   const settings = useApp((s) => s.settings)!;
@@ -10,6 +11,7 @@ export function Settings() {
   const toast = useApp((s) => s.toast);
   const [ff, setFf] = useState<FFmpegInfo | null>(null);
   const rec = settings.recording;
+  const updates = useUpdates();
 
   useEffect(() => {
     void window.api.ffmpegInfo().then(setFf);
@@ -132,6 +134,16 @@ export function Settings() {
             </Button>
           </Field>
         </Section>
+
+        {updates && (
+          <Section title="Updates">
+            <Field label={`NexaReel ${updates.current}`} hint={updates.text || 'Downloads the newest version from GitHub and opens the installer.'}>
+              <Button size="sm" onClick={() => window.api.updateAct(updates.action)}>
+                {updates.button}
+              </Button>
+            </Field>
+          </Section>
+        )}
 
         <div className="mt-10">
           <Button

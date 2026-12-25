@@ -14,6 +14,7 @@ import type {
   Rect,
   ScreenSource,
 } from './types';
+import type { UpdateAction, UpdateState } from './updates';
 
 export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? (T[K] extends unknown[] ? T[K] : DeepPartial<T[K]>) : T[K] };
 
@@ -146,4 +147,9 @@ export interface DesktopAPI {
   openExternal(url: string): Promise<void>;
   openAbout(): void;
   relaunch(): void;
+
+  // Check for Updates
+  updateState(): Promise<UpdateState>;
+  updateAct(action: UpdateAction): void;
+  onUpdateState(cb: (s: UpdateState) => void): () => void;
 }

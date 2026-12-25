@@ -228,7 +228,7 @@ export function createCaptionBar(display: Display): BrowserWindow {
 export function createAboutWindow(parent?: BrowserWindow | null): BrowserWindow {
   const win = new BrowserWindow({
     width: 460,
-    height: 610,
+    height: 700,
     resizable: false,
     minimizable: false,
     maximizable: false,
