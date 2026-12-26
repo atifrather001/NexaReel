@@ -1,5 +1,9 @@
 # NexaReel
 
+**[Download NexaReel](https://atifrather001.github.io/NexaReel/)**
+
+![NexaReel](docs/screens/app.png)
+
 **An App by NexaSecure Cloud and AI** · free and open source for macOS and Windows
 
 ## Download
