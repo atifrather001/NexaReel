@@ -4,7 +4,11 @@
 
 ![NexaReel](docs/screens/app.png)
 
-**An App by NexaSecure Cloud and AI** · free and open source for macOS and Windows
+NexaReel is a free, open source screen recorder and video editor for Mac and Windows. Record your screen, one window or
+an area with your microphone, system audio and camera, then trim, split, annotate and zoom on a multi-track timeline,
+add captions made on your own computer, and export to MP4, WebM, ProRes, GIF or audio.
+
+**An App by NexaSecure Cloud and AI**
 
 ## Download
 
@@ -32,10 +36,7 @@ NexaReel downloads the right installer for your computer into Downloads, checks 
 and opens it. Quit NexaReel and finish the install as usual. NexaReel only looks for updates when you click. Older versions
 don't have the button, so download 0.6.0 or later once by hand.
 
-A desktop screen recorder and video editor for macOS, Windows and Linux, built with Electron, React and ffmpeg.
-
-Record your screen (or one window, or a dragged-out area) with microphone, system audio and camera, then trim,
-split, annotate and zoom on a multi-track timeline and export to MP4, WebM, ProRes, GIF or audio.
+NexaReel is built with Electron, React and ffmpeg.
 
 ## Status
 
